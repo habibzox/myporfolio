@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy More • Premium Tech 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 30px 60px -15px rgb(0 0 0 / 0.5);
+        }
+        
+        .brand-marquee {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .brand-marquee-inner {
+            display: inline-flex;
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+        
+        .modal {
+            animation: modalPop 0.3s ease forwards;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white overflow-x-hidden">
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full z-50 bg-zinc-950 border-b border-white/10 backdrop-blur-2xl">
+        <div class="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="text-4xl font-black tracking-tighter text-white">BUY<span class="text-emerald-400">.</span>MORE</div>
+            </div>
+            <div class="flex items-center gap-8">
+                <div onclick="toggleCart()" class="relative cursor-pointer text-2xl">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-emerald-400 text-zinc-950 text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="pt-28 pb-20 bg-gradient-to-b from-zinc-900 to-zinc-950 text-center">
+        <h1 class="text-7xl font-black tracking-tighter">BUY MORE.<br>GET MORE.</h1>
+        <p class="text-2xl text-zinc-400 mt-4">Premium tech delivered fast. 2026 collection.</p>
+    </section>
+
+    <!-- BRAND LOGOS MARQUEE -->
+    <div class="bg-black py-6 border-b border-white/10">
+        <div class="brand-marquee">
+            <div class="brand-marquee-inner flex gap-16 items-center text-3xl opacity-50">
+                <span class="font-bold">Apple</span>
+                <span class="font-bold">Samsung</span>
+                <span class="font-bold">Sony</span>
+                <span class="font-bold">Dell</span>
+                <span class="font-bold">Logitech</span>
+                <span class="font-bold">Canon</span>
+                <span class="font-bold">HP</span>
+                <span class="font-bold">Xiaomi</span>
+                <span class="font-bold">Apple</span>
+                <span class="font-bold">Samsung</span>
+                <span class="font-bold">Sony</span>
+                <span class="font-bold">Dell</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-8 py-12 flex gap-12">
+        <!-- FILTERS -->
+        <div class="w-72 hidden lg:block sticky top-24 self-start">
+            <h2 class="text-lg font-semibold mb-8">FILTERS</h2>
+            
+            <!-- Categories -->
+            <div class="mb-10">
+                <h3 class="text-sm uppercase tracking-widest text-zinc-500 mb-4">Categories</h3>
+                <div id="category-filters" class="space-y-2 text-sm"></div>
+            </div>
+            
+            <!-- Brands -->
+            <div class="mb-10">
+                <h3 class="text-sm uppercase tracking-widest text-zinc-500 mb-4">Brands</h3>
+                <div id="brand-filters" class="flex flex-wrap gap-2"></div>
+            </div>
+            
+            <!-- Price Range -->
+            <div>
+                <h3 class="text-sm uppercase tracking-widest text-zinc-500 mb-4">Price Range</h3>
+                <div class="flex items-center gap-4">
+                    <input type="range" id="price-range" min="50" max="5000" value="5000" class="flex-1 accent-emerald-400" oninput="applyFilters()">
+                    <span id="price-value" class="text-sm font-medium w-16">$5000</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="flex-1">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="results-text" class="text-2xl font-semibold">All Products • 120</h2>
+                <select id="sort-select" onchange="applyFilters()" class="bg-zinc-900 border border-white/10 rounded-2xl px-6 py-3 text-sm">
+                    <option value="newest">Newest</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                </select>
+            </div>
+            
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- JS filled -->
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK VIEW MODAL -->
+    <div id="quick-modal" class="hidden fixed inset-0 bg-black/90 z-[200] flex items-center justify-center">
+        <div class="modal bg-zinc-900 max-w-4xl w-full mx-4 rounded-3xl overflow-hidden">
+            <div class="flex flex-col md:flex-row">
+                <img id="modal-img" class="md:w-1/2 h-96 md:h-auto object-cover">
+                <div class="p-10 flex-1">
+                    <button onclick="closeModal()" class="float-right text-4xl leading-none text-zinc-400 hover:text-white">×</button>
+                    <h2 id="modal-name" class="text-3xl font-bold"></h2>
+                    <div id="modal-price" class="text-5xl font-bold text-emerald-400 mt-4"></div>
+                    <button onclick="addFromModal()" class="mt-12 w-full py-6 bg-emerald-400 hover:bg-white text-zinc-950 font-bold text-xl rounded-3xl">ADD TO CART</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cart-sidebar" class="fixed top-0 right-0 w-96 h-full bg-zinc-900 border-l border-white/10 translate-x-full transition-transform duration-300 z-[300] flex flex-col">
+        <div class="p-8 border-b flex justify-between">
+            <h2 class="text-3xl font-bold">Cart</h2>
+            <button onclick="toggleCart()" class="text-4xl">×</button>
+        </div>
+        <div id="cart-items" class="flex-1 p-8 overflow-auto space-y-8"></div>
+        <div class="p-8 border-t">
+            <div class="flex justify-between text-2xl font-bold">
+                <span>Total</span>
+                <span id="cart-total">$0</span>
+            </div>
+            <button onclick="checkout()" class="mt-8 w-full py-7 bg-white text-zinc-950 font-bold rounded-3xl">CHECKOUT SECURELY</button>
+        </div>
+    </div>
+
+    <script>
+        // === 120 REAL PRODUCTS (15 per category) ===
+        const allProducts = [
+            // SMARTPHONES (15)
+            {id:1, category:"Smartphones", name:"iPhone 17 Pro Max", price:1599, img:"https://picsum.photos/id/1015/600/600"},
+            {id:2, category:"Smartphones", name:"Samsung Galaxy S25 Ultra", price:1399, img:"https://picsum.photos/id/201/600/600"},
+            {id:3, category:"Smartphones", name:"Google Pixel 10 Pro", price:1199, img:"https://picsum.photos/id/301/600/600"},
+            {id:4, category:"Smartphones", name:"Xiaomi 15 Ultra", price:999, img:"https://picsum.photos/id/401/600/600"},
+            {id:5, category:"Smartphones", name:"Oppo Find X9 Pro", price:1099, img:"https://picsum.photos/id/501/600/600"},
+            {id:6, category:"Smartphones", name:"OnePlus 15 Pro", price:899, img:"https://picsum.photos/id/601/600/600"},
+            {id:7, category:"Smartphones", name:"Sony Xperia 1 VII", price:1299, img:"https://picsum.photos/id/701/600/600"},
+            {id:8, category:"Smartphones", name:"Vivo X200 Pro", price:949, img:"https://picsum.photos/id/801/600/600"},
+            {id:9, category:"Smartphones", name:"Honor Magic 7 Ultimate", price:899, img:"https://picsum.photos/id/901/600/600"},
+            {id:10, category:"Smartphones", name:"Nothing Phone 3 Pro", price:749, img:"https://picsum.photos/id/1005/600/600"},
+            {id:11, category:"Smartphones", name:"Motorola Razr 60 Ultra", price:1199, img:"https://picsum.photos/id/1015/600/600"},
+            {id:12, category:"Smartphones", name:"Realme GT 7 Pro", price:699, img:"https://picsum.photos/id/1025/600/600"},
+            {id:13, category:"Smartphones", name:"Asus ROG Phone 9", price:1299, img:"https://picsum.photos/id/1035/600/600"},
+            {id:14, category:"Smartphones", name:"Tecno Phantom V3", price:649, img:"https://picsum.photos/id/1045/600/600"},
+            {id:15, category:"Smartphones", name:"Infinix Zero 50 Ultra", price:599, img:"https://picsum.photos/id/1055/600/600"},
+
+            // LAPTOPS (15)
+            {id:16, category:"Laptops", name:"MacBook Pro 16 M5", price:3499, img:"https://picsum.photos/id/106/600/600"},
+            {id:17, category:"Laptops", name:"Dell XPS 15 2026", price:2299, img:"https://picsum.photos/id/107/600/600"},
+            {id:18, category:"Laptops", name:"ASUS ROG Strix Scar 18", price:3499, img:"https://picsum.photos/id/108/600/600"},
+            {id:19, category:"Laptops", name:"Lenovo Legion 9i", price:3199, img:"https://picsum.photos/id/109/600/600"},
+            {id:20, category:"Laptops", name:"HP Spectre x360 16", price:1899, img:"https://picsum.photos/id/110/600/600"},
+            {id:21, category:"Laptops", name:"Razer Blade 16", price:2999, img:"https://picsum.photos/id/111/600/600"},
+            {id:22, category:"Laptops", name:"Microsoft Surface Laptop 8", price:1599, img:"https://picsum.photos/id/112/600/600"},
+            {id:23, category:"Laptops", name:"Acer Predator Helios 18", price:2599, img:"https://picsum.photos/id/113/600/600"},
+            {id:24, category:"Laptops", name:"Samsung Galaxy Book5 Pro", price:1799, img:"https://picsum.photos/id/114/600/600"},
+            {id:25, category:"Laptops", name:"Gigabyte Aorus 17X", price:2799, img:"https://picsum.photos/id/115/600/600"},
+            {id:26, category:"Laptops", name:"MSI Titan 18 HX", price:4299, img:"https://picsum.photos/id/116/600/600"},
+            {id:27, category:"Laptops", name:"LG Gram 17 2026", price:1499, img:"https://picsum.photos/id/117/600/600"},
+            {id:28, category:"Laptops", name:"Framework Laptop 16", price:1699, img:"https://picsum.photos/id/118/600/600"},
+            {id:29, category:"Laptops", name:"Alienware m18 R3", price:3599, img:"https://picsum.photos/id/119/600/600"},
+            {id:30, category:"Laptops", name:"ASUS Zenbook S 16", price:1999, img:"https://picsum.photos/id/120/600/600"},
+
+            // PRINTERS (15)
+            {id:31, category:"Printers", name:"Epson EcoTank ET-8500", price:499, img:"https://picsum.photos/id/121/600/600"},
+            {id:32, category:"Printers", name:"HP LaserJet Pro MFP 4301", price:399, img:"https://picsum.photos/id/122/600/600"},
+            {id:33, category:"Printers", name:"Canon PIXMA G7020", price:349, img:"https://picsum.photos/id/123/600/600"},
+            {id:34, category:"Printers", name:"Brother MFC-L3780CDW", price:449, img:"https://picsum.photos/id/124/600/600"},
+            {id:35, category:"Printers", name:"Xerox VersaLink C405", price:599, img:"https://picsum.photos/id/125/600/600"},
+            {id:36, category:"Printers", name:"Ricoh MP 3055", price:899, img:"https://picsum.photos/id/126/600/600"},
+            {id:37, category:"Printers", name:"Epson WorkForce Pro WF-7840", price:299, img:"https://picsum.photos/id/127/600/600"},
+            {id:38, category:"Printers", name:"HP OfficeJet 9130e", price:249, img:"https://picsum.photos/id/128/600/600"},
+            {id:39, category:"Printers", name:"Canon imageCLASS MF455dw", price:399, img:"https://picsum.photos/id/129/600/600"},
+            {id:40, category:"Printers", name:"Brother HL-L2460DW", price:199, img:"https://picsum.photos/id/130/600/600"},
+            {id:41, category:"Printers", name:"Kyocera ECOSYS P6230cdn", price:699, img:"https://picsum.photos/id/131/600/600"},
+            {id:42, category:"Printers", name:"Lexmark CX522ade", price:549, img:"https://picsum.photos/id/132/600/600"},
+            {id:43, category:"Printers", name:"OKI MC873dn", price:899, img:"https://picsum.photos/id/133/600/600"},
+            {id:44, category:"Printers", name:"Samsung Xpress SL-M2835DW", price:229, img:"https://picsum.photos/id/134/600/600"},
+            {id:45, category:"Printers", name:"Ricoh SP 4510SF", price:799, img:"https://picsum.photos/id/135/600/600"},
+
+            // MOUSE (15)
+            {id:46, category:"Mouse", name:"Logitech MX Master 4S", price:129, img:"https://picsum.photos/id/136/600/600"},
+            {id:47, category:"Mouse", name:"Apple Magic Mouse 3", price:99, img:"https://picsum.photos/id/137/600/600"},
+            {id:48, category:"Mouse", name:"Razer Viper V3 Pro", price:159, img:"https://picsum.photos/id/138/600/600"},
+            {id:49, category:"Mouse", name:"SteelSeries Aerox 9", price:139, img:"https://picsum.photos/id/139/600/600"},
+            {id:50, category:"Mouse", name:"Logitech G Pro X Superlight 2", price:169, img:"https://picsum.photos/id/140/600/600"},
+            {id:51, category:"Mouse", name:"Microsoft Precision Mouse", price:89, img:"https://picsum.photos/id/141/600/600"},
+            {id:52, category:"Mouse", name:"Corsair Dark Core RGB Pro", price:119, img:"https://picsum.photos/id/142/600/600"},
+            {id:53, category:"Mouse", name:"HyperX Pulsefire Haste 2", price:79, img:"https://picsum.photos/id/143/600/600"},
+            {id:54, category:"Mouse", name:"Zowie EC3-C", price:69, img:"https://picsum.photos/id/144/600/600"},
+            {id:55, category:"Mouse", name:"Logitech MX Anywhere 4", price:79, img:"https://picsum.photos/id/145/600/600"},
+            {id:56, category:"Mouse", name:"Razer DeathAdder V3", price:89, img:"https://picsum.photos/id/146/600/600"},
+            {id:57, category:"Mouse", name:"BenQ Zowie ZA13", price:99, img:"https://picsum.photos/id/147/600/600"},
+            {id:58, category:"Mouse", name:"SteelSeries Prime Wireless", price:129, img:"https://picsum.photos/id/148/600/600"},
+            {id:59, category:"Mouse", name:"Corsair Nightsabre", price:109, img:"https://picsum.photos/id/149/600/600"},
+            {id:60, category:"Mouse", name:"Logitech G305 Lightspeed", price:49, img:"https://picsum.photos/id/150/600/600"},
+
+            // KEYBOARD (15)
+            {id:61, category:"Keyboard", name:"Keychron Q1 Pro", price:199, img:"https://picsum.photos/id/151/600/600"},
+            {id:62, category:"Keyboard", name:"Logitech MX Mechanical", price:169, img:"https://picsum.photos/id/152/600/600"},
+            {id:63, category:"Keyboard", name:"Razer BlackWidow V4", price:229, img:"https://picsum.photos/id/153/600/600"},
+            {id:64, category:"Keyboard", name:"Apple Magic Keyboard", price:149, img:"https://picsum.photos/id/154/600/600"},
+            {id:65, category:"Keyboard", name:"SteelSeries Apex Pro Mini", price:179, img:"https://picsum.photos/id/155/600/600"},
+            {id:66, category:"Keyboard", name:"Corsair K100 RGB", price:249, img:"https://picsum.photos/id/156/600/600"},
+            {id:67, category:"Keyboard", name:"Ducky One 3 SF", price:139, img:"https://picsum.photos/id/157/600/600"},
+            {id:68, category:"Keyboard", name:"Keychron K3 Pro", price:109, img:"https://picsum.photos/id/158/600/600"},
+            {id:69, category:"Keyboard", name:"Logitech G Pro X 60", price:159, img:"https://picsum.photos/id/159/600/600"},
+            {id:70, category:"Keyboard", name:"Razer Huntsman V3 Pro", price:199, img:"https://picsum.photos/id/160/600/600"},
+            {id:71, category:"Keyboard", name:"HyperX Alloy Origins 65", price:119, img:"https://picsum.photos/id/161/600/600"},
+            {id:72, category:"Keyboard", name:"NuPhy Air75 V2", price:129, img:"https://picsum.photos/id/162/600/600"},
+            {id:73, category:"Keyboard", name:"Wooting Two HE", price:189, img:"https://picsum.photos/id/163/600/600"},
+            {id:74, category:"Keyboard", name:"ASUS ROG Azoth", price:249, img:"https://picsum.photos/id/164/600/600"},
+            {id:75, category:"Keyboard", name:"Filco Majestouch 3", price:169, img:"https://picsum.photos/id/165/600/600"},
+
+            // SURVEILLANCE CAMERAS (15)
+            {id:76, category:"Surveillance Cameras", name:"TP-Link Tapo C425", price:89, img:"https://picsum.photos/id/166/600/600"},
+            {id:77, category:"Surveillance Cameras", name:"Google Nest Cam 4K", price:179, img:"https://picsum.photos/id/167/600/600"},
+            {id:78, category:"Surveillance Cameras", name:"Ring Stick Up Cam Pro", price:149, img:"https://picsum.photos/id/168/600/600"},
+            {id:79, category:"Surveillance Cameras", name:"Arlo Ultra 2", price:249, img:"https://picsum.photos/id/169/600/600"},
+            {id:80, category:"Surveillance Cameras", name:"Reolink Duo 2", price:119, img:"https://picsum.photos/id/170/600/600"},
+            {id:81, category:"Surveillance Cameras", name:"Eufy SoloCam S340", price:159, img:"https://picsum.photos/id/171/600/600"},
+            {id:82, category:"Surveillance Cameras", name:"Hikvision 4K Bullet", price:149, img:"https://picsum.photos/id/172/600/600"},
+            {id:83, category:"Surveillance Cameras", name:"Wyze Cam v4", price:49, img:"https://picsum.photos/id/173/600/600"},
+            {id:84, category:"Surveillance Cameras", name:"Blink Outdoor 4", price:69, img:"https://picsum.photos/id/174/600/600"},
+            {id:85, category:"Surveillance Cameras", name:"SimpliSafe Outdoor", price:199, img:"https://picsum.photos/id/175/600/600"},
+            {id:86, category:"Surveillance Cameras", name:"Aqara G3 Camera Hub", price:99, img:"https://picsum.photos/id/176/600/600"},
+            {id:87, category:"Surveillance Cameras", name:"Lorex 4K Wired", price:229, img:"https://picsum.photos/id/177/600/600"},
+            {id:88, category:"Surveillance Cameras", name:"Ezviz C8W Pro", price:79, img:"https://picsum.photos/id/178/600/600"},
+            {id:89, category:"Surveillance Cameras", name:"Nest Doorbell Battery", price:179, img:"https://picsum.photos/id/179/600/600"},
+            {id:90, category:"Surveillance Cameras", name:"Ring Floodlight Cam", price:219, img:"https://picsum.photos/id/180/600/600"},
+
+            // WIRELESS EARBUDS (15)
+            {id:91, category:"Wireless Earbuds", name:"AirPods Pro 3", price:249, img:"https://picsum.photos/id/181/600/600"},
+            {id:92, category:"Wireless Earbuds", name:"Samsung Galaxy Buds 4 Pro", price:229, img:"https://picsum.photos/id/182/600/600"},
+            {id:93, category:"Wireless Earbuds", name:"Sony WF-1000XM6", price:299, img:"https://picsum.photos/id/183/600/600"},
+            {id:94, category:"Wireless Earbuds", name:"Bose QuietComfort Ultra", price:329, img:"https://picsum.photos/id/184/600/600"},
+            {id:95, category:"Wireless Earbuds", name:"Google Pixel Buds Pro 2", price:219, img:"https://picsum.photos/id/185/600/600"},
+            {id:96, category:"Wireless Earbuds", name:"Jabra Elite 10 Gen 2", price:249, img:"https://picsum.photos/id/186/600/600"},
+            {id:97, category:"Wireless Earbuds", name:"Nothing Ear 2026", price:149, img:"https://picsum.photos/id/187/600/600"},
+            {id:98, category:"Wireless Earbuds", name:"Anker Soundcore Liberty 5", price:129, img:"https://picsum.photos/id/188/600/600"},
+            {id:99, category:"Wireless Earbuds", name:"Huawei FreeBuds Pro 4", price:199, img:"https://picsum.photos/id/189/600/600"},
+            {id:100, category:"Wireless Earbuds", name:"Sennheiser Momentum 5", price:299, img:"https://picsum.photos/id/190/600/600"},
+            {id:101, category:"Wireless Earbuds", name:"Beats Fit Pro 2", price:199, img:"https://picsum.photos/id/191/600/600"},
+            {id:102, category:"Wireless Earbuds", name:"OnePlus Buds 4", price:169, img:"https://picsum.photos/id/192/600/600"},
+            {id:103, category:"Wireless Earbuds", name:"Soundcore Liberty 4 NC", price:99, img:"https://picsum.photos/id/193/600/600"},
+            {id:104, category:"Wireless Earbuds", name:"JBL Tour Pro 3", price:249, img:"https://picsum.photos/id/194/600/600"},
+            {id:105, category:"Wireless Earbuds", name:"Sony LinkBuds Open", price:179, img:"https://picsum.photos/id/195/600/600"},
+
+            // SMARTWATCHES (15)
+            {id:106, category:"Smartwatches", name:"Apple Watch Ultra 3", price:799, img:"https://picsum.photos/id/196/600/600"},
+            {id:107, category:"Smartwatches", name:"Samsung Galaxy Watch 8 Ultra", price:649, img:"https://picsum.photos/id/197/600/600"},
+            {id:108, category:"Smartwatches", name:"Garmin Fenix 8", price:999, img:"https://picsum.photos/id/198/600/600"},
+            {id:109, category:"Smartwatches", name:"Google Pixel Watch 4", price:399, img:"https://picsum.photos/id/199/600/600"},
+            {id:110, category:"Smartwatches", name:"Huawei Watch GT 5 Pro", price:399, img:"https://picsum.photos/id/200/600/600"},
+            {id:111, category:"Smartwatches", name:"Amazfit Balance 2", price:249, img:"https://picsum.photos/id/201/600/600"},
+            {id:112, category:"Smartwatches", name:"OnePlus Watch 3", price:349, img:"https://picsum.photos/id/202/600/600"},
+            {id:113, category:"Smartwatches", name:"Fitbit Charge 7", price:179, img:"https://picsum.photos/id/203/600/600"},
+            {id:114, category:"Smartwatches", name:"Suunto Race S", price:449, img:"https://picsum.photos/id/204/600/600"},
+            {id:115, category:"Smartwatches", name:"Galaxy Watch FE", price:299, img:"https://picsum.photos/id/205/600/600"},
+            {id:116, category:"Smartwatches", name:"Apple Watch Series 11", price:499, img:"https://picsum.photos/id/206/600/600"},
+            {id:117, category:"Smartwatches", name:"Garmin Venu 4", price:449, img:"https://picsum.photos/id/207/600/600"},
+            {id:118, category:"Smartwatches", name:"TicWatch Pro 6", price:329, img:"https://picsum.photos/id/208/600/600"},
+            {id:119, category:"Smartwatches", name:"Withings ScanWatch 3", price:599, img:"https://picsum.photos/id/209/600/600"},
+            {id:120, category:"Smartwatches", name:"Huawei Watch 5", price:349, img:"https://picsum.photos/id/210/600/600"}
+        ];
+
+        let cart = [];
+        let currentCategory = "All";
+        let selectedBrands = [];
+        let maxPrice = 5000;
+
+        const brands = ["Apple", "Samsung", "Sony", "Logitech", "Canon", "Dell", "Razer", "Garmin"];
+
+        function renderCategoryFilters() {
+            const cats = ["All", "Smartphones", "Laptops", "Printers", "Mouse", "Keyboard", "Surveillance Cameras", "Wireless Earbuds", "Smartwatches"];
+            let html = '';
+            cats.forEach(cat => {
+                html += `<div onclick="setCategory('${cat}')" class="px-5 py-3 rounded-2xl cursor-pointer transition ${cat === currentCategory ? 'bg-emerald-400 text-zinc-950' : 'hover:bg-zinc-900'}">${cat}</div>`;
+            });
+            document.getElementById("category-filters").innerHTML = html;
+        }
+
+        function renderBrandFilters() {
+            let html = '';
+            brands.forEach(brand => {
+                const active = selectedBrands.includes(brand) ? 'bg-emerald-400 text-zinc-950' : 'bg-zinc-900 hover:bg-zinc-800';
+                html += `<div onclick="toggleBrand('${brand}')" class="px-4 py-2 rounded-2xl text-xs cursor-pointer transition ${active}">${brand}</div>`;
+            });
+            document.getElementById("brand-filters").innerHTML = html;
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategoryFilters();
+            applyFilters();
+        }
+
+        function toggleBrand(brand) {
+            if (selectedBrands.includes(brand)) {
+                selectedBrands = selectedBrands.filter(b => b !== brand);
+            } else {
+                selectedBrands.push(brand);
+            }
+            renderBrandFilters();
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filtered = allProducts;
+
+            // Category
+            if (currentCategory !== "All") {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+
+            // Price
+            maxPrice = parseInt(document.getElementById("price-range").value);
+            filtered = filtered.filter(p => p.price <= maxPrice);
+            document.getElementById("price-value").textContent = "$" + maxPrice;
+
+            // Brand (simple name match)
+            if (selectedBrands.length > 0) {
+                filtered = filtered.filter(p => {
+                    return selectedBrands.some(b => p.name.toLowerCase().includes(b.toLowerCase()));
+                });
+            }
+
+            // Sort
+            const sort = document.getElementById("sort-select").value;
+            if (sort === "price-low") filtered.sort((a,b) => a.price - b.price);
+            if (sort === "price-high") filtered.sort((a,b) => b.price - a.price);
+            if (sort === "newest") filtered.sort((a,b) => b.id - a.id);
+
+            // Render
+            document.getElementById("results-text").textContent = `${filtered.length} products`;
+            renderProducts(filtered);
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById("product-grid");
+            grid.innerHTML = products.map(p => `
+                <div class="product-card bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer" onclick="quickView(${p.id})">
+                    <img src="${p.img}" class="w-full h-72 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-medium leading-tight">${p.name}</h3>
+                        <div class="mt-6 flex justify-between items-center">
+                            <span class="text-3xl font-bold text-emerald-400">$${p.price}</span>
+                            <button onclick="event.stopImmediatePropagation(); addToCart(${p.id});" 
+                                    class="px-6 py-3 bg-white text-zinc-950 hover:bg-emerald-400 text-sm font-bold rounded-2xl transition">ADD</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let currentProduct = null;
+        function quickView(id) {
+            currentProduct = allProducts.find(p => p.id === id);
+            document.getElementById("modal-img").src = currentProduct.img;
+            document.getElementById("modal-name").textContent = currentProduct.name;
+            document.getElementById("modal-price").textContent = "$" + currentProduct.price;
+            document.getElementById("quick-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("quick-modal").classList.add("hidden");
+        }
+
+        function addFromModal() {
+            if (currentProduct) addToCart(currentProduct.id);
+            closeModal();
+        }
+
+        function addToCart(id) {
+            const product = allProducts.find(p => p.id === id);
+            cart.push(product);
+            document.getElementById("cart-count").textContent = cart.length;
+            alert(`✅ ${product.name} added to cart`);
+        }
+
+        function updateCartDisplay() {
+            const container = document.getElementById("cart-items");
+            container.innerHTML = cart.map((item, index) => `
+                <div class="flex gap-6">
+                    <img src="${item.img}" class="w-20 h-20 object-cover rounded-2xl">
+                    <div class="flex-1">
+                        <div>${item.name}</div>
+                        <div class="text-emerald-400">$${item.price}</div>
+                    </div>
+                    <button onclick="removeFromCart(${index}); event.stopImmediatePropagation()" class="text-3xl text-red-400">×</button>
+                </div>
+            `).join('');
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById("cart-total").textContent = "$" + total;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            document.getElementById("cart-count").textContent = cart.length;
+            updateCartDisplay();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById("cart-sidebar");
+            sidebar.classList.toggle("translate-x-full");
+            if (!sidebar.classList.contains("translate-x-full")) updateCartDisplay();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            alert("🎉 Thank you for shopping at Buy More!\nYour order has been placed.");
+            cart = [];
+            document.getElementById("cart-count").textContent = "0";
+            toggleCart();
+        }
+
+        // INIT
+        window.onload = () => {
+            renderCategoryFilters();
+            renderBrandFilters();
+            applyFilters();
+            console.log('%c✅ Buy More Store – Professional version loaded', 'color:#10b981; font-family:monospace');
+        };
+    </script>
+</body>
+</html>
